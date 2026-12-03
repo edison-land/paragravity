@@ -428,6 +428,24 @@ class NewFeatureTests(unittest.TestCase):
             fake.chmod(0o755)
         return fake
 
+    @unittest.skipUnless(IS_DARWIN, "macOS profile credential storage")
+    def test_launch_forces_file_token_storage_in_each_profile_home(self):
+        with sandbox_home() as (home, env):
+            profiles = Path(env["PARAGRAVITY_PROFILES_DIR"])
+            env.pop("AGY_CLI_FORCE_FILE_TOKEN_STORAGE", None)
+            app = home / "record-storage-mode"
+            app.write_text('#!/bin/sh\nprintf "%s" "$AGY_CLI_FORCE_FILE_TOKEN_STORAGE" > "$HOME/storage-mode"\n')
+            app.chmod(0o700)
+
+            for name in ("first", "second"):
+                with self.subTest(profile=name):
+                    created = run_cli(["create", name], env)
+                    self.assertEqual(created.returncode, 0, created.stderr)
+                    launched = run_cli(["launch", name, "--app", str(app), "-f"], env)
+                    self.assertEqual(launched.returncode, 0, launched.stderr)
+                    mode = profiles / name / "home" / "storage-mode"
+                    self.assertEqual(mode.read_text(), "1")
+
     def test_launch_writes_log_and_logs_command_reads_it(self):
         with sandbox_home() as (home, env):
             profiles = Path(env["PARAGRAVITY_PROFILES_DIR"])
