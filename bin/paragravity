@@ -1280,8 +1280,11 @@ def cmd_launch(args):
         env["APPDATA"] = str(roaming_appdata.resolve())
         env["LOCALAPPDATA"] = str(local_appdata.resolve())
 
-    # Bypass macOS Keychain for language_server: forces file-based token storage (~/.gemini/jetski-standalone-oauth-token)
-    # This prevents keychain prompt collisions and isolates tokens per profile.
+    if IS_DARWIN:
+        # Recent builds can use an unlocked login Keychain even in SSH sessions.
+        env["AGY_CLI_FORCE_FILE_TOKEN_STORAGE"] = "1"
+
+    # Older builds use the SSH environment to select profile-local token storage.
     env["SSH_CONNECTION"] = "127.0.0.1 50000 127.0.0.1 22"
     env["SSH_CLIENT"] = "127.0.0.1 50000 22"
 

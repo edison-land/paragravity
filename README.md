@@ -227,7 +227,7 @@ ParaGravity achieves completely clean, isolated execution through three native m
 ```
 
 1. **Storage Sandboxing (`--user-data-dir`)**: Each profile maintains its own Chromium partition, SQLite databases, IndexedDB, extensions, and workspace state.
-2. **Environment & Keychain Isolation (`SSH_CONNECTION=1`)**: Electron/Language Server automatically falls back to file-based token storage within the profile's isolated directory, preventing keychain contention with the host instance.
+2. **Profile credentials on macOS**: The launcher sets `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` for the profile process and retains the SSH hints for older builds. After updating ParaGravity, restart each profile when its tasks finish. If prompted, sign in to the intended account in that window.
 3. **Native macOS Application Bundles**: Every profile has a dedicated `.app` bundle registered in `~/Applications`, making Antigravity multi-instance a first-class citizen in macOS.
 
 ---
